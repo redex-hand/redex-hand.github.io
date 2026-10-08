@@ -5,18 +5,14 @@
   <meta name="description" content="ReDex repairs simulation-trained dexterous policies through brief finger-level physical corrections and tactile feedback.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReDex: Repairing Sim-to-Real Dexterous Policies by Finger-Level Compliant Interaction</title>
-  <link rel="stylesheet" href="./static/css/academic.css?v=20260929-29">
+  <link rel="stylesheet" href="./static/css/academic.css?v=20261007-2">
   <script defer src="./static/js/index.js?v=20260928-4"></script>
   <script defer src="./static/js/narrative.js?v=20260928-1"></script>
 </head>
 <body>
   <header class="publication-header">
     <h1><span class="project-name">ReDex:</span> Repairing Sim-to-Real Dexterous Policies<br class="title-break"> by Finger-Level Compliant Interaction</h1>
-    <p class="publication-status">Anonymous Submission</p>
-    <a class="paper-link" href="./static/videos/redex_submission.pdf" target="_blank" rel="noopener">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l4 4v12H5zM12 2v5h4M8 10h5M8 13h5"/></svg>
-      Paper <span>PDF ↗</span>
-    </a>
+    <p class="publication-tldr"><strong>TL;DR</strong> ReDex repairs simulation-trained dexterous policies with finger-level human corrections and force feedback, enabling autonomous real-world manipulation.</p>
   </header>
 
   <nav class="project-nav" aria-label="Project page sections">
@@ -36,13 +32,13 @@
           <source src="./static/videos/icra_redex_web.mp4?v=20260928-1" type="video/mp4">
           Your browser does not support embedded video. <a href="./static/videos/icra_redex_web.mp4">Watch the project video.</a>
         </video>
-        <figcaption>Brief finger-level corrections become autonomous dexterous skills. <span>Project video · 3 min · 1×</span></figcaption>
+        <figcaption>ReDex repairs sim-to-real failures through finger-level human corrections and force feedback. <span>Project video · 3 min · 1×</span></figcaption>
       </figure>
     </section>
 
     <section class="abstract-section" id="abstract" aria-labelledby="abstract-title">
       <h2 id="abstract-title">Abstract</h2>
-      <p>Simulation-trained dexterous policies often fail at a few critical contacts while retaining useful whole-hand coordination. <strong>ReDex</strong> repairs these policies through brief physical corrections to selected fingers, while the base policy controls the rest of the hand. Corrected motion and fingertip forces provide training targets for a standalone policy. On real hardware, ReDex improves object flipping and screwdriver rotation across five objects, with no human intervention at deployment.</p>
+      <p>Dexterous manipulation policies trained in simulation often fail to transfer to the real world because of errors in contact timing and force regulation. Yet these policies can retain useful multi-finger coordination for task progression. We propose ReDex, a framework for adapting a simulation-trained base policy to the real world by correcting local contact failures and incorporating tactile feedback. Starting from a proprioception-only base policy, ReDex allows a human operator to physically correct contact failures at selected fingers under compliant control during real-world rollouts, while the frozen base policy continues to control the remaining fingers. These rollouts combine base policy execution, human-corrected finger motion, and fingertip force observations. We reconstruct force-informed targets from these rollouts to train a standalone force-conditioned policy via behavior cloning. This design reduces human correction effort, enables learning of contact regulation from real-world interaction, and introduces force feedback into a proprioception-only policy without tactile simulation or complex full-hand teleoperation. We evaluate ReDex on two challenging, contact-rich dexterous manipulation tasks on real hardware. Compared with sim-to-real transferred base policies, ReDex increases Object Flipping success rate from 14% to 86% across two objects and average Screwdriver Rotation progress from 26.0% to 95.3% across three objects.</p>
     </section>
 
     <section class="pipeline-section" id="pipeline" aria-labelledby="pipeline-title">
@@ -335,6 +331,6 @@
       </div>
     </section>
   </main>
-  <footer>ReDex · Anonymous Submission · 2026</footer>
+  <footer>ReDex · 2026</footer>
 </body>
 </html>
