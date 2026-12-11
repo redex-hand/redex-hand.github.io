@@ -5,9 +5,13 @@
   <meta name="description" content="ReDex repairs simulation-trained dexterous policies through brief finger-level physical corrections and tactile feedback.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReDex: Repairing Sim-to-Real Dexterous Policies by Finger-Level Compliant Interaction</title>
-  <link rel="stylesheet" href="./static/css/academic.css?v=20261007-2">
-  <script defer src="./static/js/index.js?v=20260928-4"></script>
+  <link rel="stylesheet" href="./static/css/academic.css?v=20261211-17">
+  <script defer src="./static/js/index.js?v=20261211-10"></script>
   <script defer src="./static/js/narrative.js?v=20260928-1"></script>
+  <style>
+    /* nav has more entries now: let it scroll sideways on narrow screens instead of widening the page */
+    @media (max-width: 760px) { .project-nav-links { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; } .project-nav-links::-webkit-scrollbar { display: none; } }
+  </style>
 </head>
 <body>
   <header class="publication-header">
@@ -19,20 +23,33 @@
     <div class="project-nav-links">
       <a class="is-active" href="#highlights" aria-current="location">Video</a>
       <a href="#abstract">Abstract</a>
-      <a href="#pipeline">Method</a>
-      <a href="#training">Results</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#interface">Human Correction</a>
       <a href="#autonomous-rollouts">Policy Rollouts</a>
+      <a href="#training">Results</a>
+      <a href="#sim2real-failure-modes">Failure Cases</a>
     </div>
+  </nav>
+
+  <nav class="project-nav project-nav--side" aria-label="Section shortcuts">
+    <a href="#highlights">Video</a>
+    <a href="#abstract">Abstract</a>
+    <a href="#pipeline">Pipeline</a>
+    <a href="#interface">Human Correction</a>
+    <a href="#autonomous-rollouts">Policy Rollouts</a>
+    <a href="#training">Results</a>
+    <a href="#sim2real-failure-modes">Failure Cases</a>
   </nav>
 
   <main class="page-content" id="main-content">
     <section class="featured-demos" id="highlights" aria-label="Project video">
       <figure class="project-film">
-        <video id="project-video" controls playsinline preload="metadata" data-manual-playback aria-label="ReDex project video, 3 minutes" poster="./static/images/video-posters/icra-redex.jpg">
-          <source src="./static/videos/icra_redex_web.mp4?v=20260928-1" type="video/mp4">
-          Your browser does not support embedded video. <a href="./static/videos/icra_redex_web.mp4">Watch the project video.</a>
+        <div class="project-film-player">
+        <video id="project-video" autoplay muted controls playsinline preload="auto" data-manual-playback aria-label="ReDex project video" poster="./static/images/video-posters/redex-overview-cover.jpg">
+          <source src="./static/videos/redex_overview.mp4?v=20261211-2" type="video/mp4">
+          Your browser does not support embedded video. <a href="./static/videos/redex_overview.mp4">Watch the project video.</a>
         </video>
-        <figcaption>ReDex repairs sim-to-real failures through finger-level human corrections and force feedback. <span>Project video · 3 min · 1×</span></figcaption>
+        </div>
       </figure>
     </section>
 
@@ -46,6 +63,185 @@
       <figure class="rollout-sequence-figure" id="rollout-sequences" aria-label="ReDex method overview">
         <img src="./static/images/pip-overview.png" width="2200" height="882" loading="lazy" decoding="async" alt="ReDex pipeline: simulation-trained base policy, finger-level human correction, and a force-conditioned policy. Correction combines compliant control, force-informed targets, and transition blending to create training data.">
       </figure>
+    </section>
+
+    <section class="method-section" id="interface" aria-labelledby="interface-title">
+      <header class="method-introduction">
+        <h2 id="interface-title">How Humans Provide Help</h2>
+      </header>
+
+      <h3 class="method-step">Base policy vs. human correction</h3>
+      <div class="flip method-corrections" data-flip data-flip-label="Task">
+        <div class="flip-bar">
+          <div class="flip-tabs" role="group" aria-label="Choose a task">
+            <button type="button" data-flip-to="0" aria-pressed="true">Cellphone Flipping</button>
+            <button type="button" data-flip-to="1" aria-pressed="false">Screwdriver Rotation</button>
+          </div>
+          <div class="flip-nav" data-flip-nav></div>
+        </div>
+        <div class="flip-track" data-flip-track tabindex="0" aria-label="Base policy and human correction, by task">
+          <div class="correction-pair method-pair" role="group" aria-label="Cellphone flipping">
+            <figure class="method-demo"><div class="rollout-video"><video id="base-failure-cellphone" muted loop playsinline preload="none" aria-label="Base policy failure: cellphone flipping" poster="./static/images/video-posters/base-failure-cellphone.jpg">
+              <source src="./static/videos/base-failure-cellphone.mp4?v=20260914-2" type="video/mp4">
+            </video></div><figcaption>Base policy</figcaption></figure>
+            <figure class="method-demo"><div class="rollout-video"><video id="human-correction-cellphone" muted loop playsinline preload="none" aria-label="Human correction: cellphone flipping" poster="./static/images/video-posters/human-correction-cellphone.jpg">
+              <source src="./static/videos/human-correction-cellphone.mp4?v=20260914-1" type="video/mp4">
+            </video></div><figcaption>Human correction</figcaption></figure>
+          </div>
+          <div class="correction-pair method-pair" role="group" aria-label="Screwdriver rotation">
+            <figure class="method-demo"><div class="rollout-video"><video id="base-failure-screwdriver" muted loop playsinline preload="none" aria-label="Base policy failure: normal screwdriver rotation stalls" poster="./static/images/video-posters/base-failure-screwdriver.jpg">
+              <source src="./static/videos/base-failure-screwdriver.mp4" type="video/mp4">
+            </video></div><figcaption>Base policy</figcaption></figure>
+            <figure class="method-demo"><div class="rollout-video"><video id="human-correction-screwdriver" muted loop playsinline preload="none" aria-label="Human correction: screwdriver rotation" poster="./static/images/video-posters/human-correction-screwdriver.jpg">
+              <source src="./static/videos/human-correction-screwdriver.mp4" type="video/mp4">
+            </video></div><figcaption>Human correction</figcaption></figure>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="method-step">How a correction becomes a training label</h3>
+      <div class="flip method-explainers" data-flip data-flip-auto data-flip-label="Animation">
+        <div class="flip-bar">
+          <div class="flip-tabs flip-tabs--steps" role="group" aria-label="Choose an animation">
+            <button type="button" data-flip-to="0" data-flip-name="Force-Informed Target" aria-pressed="true"><i aria-hidden="true">1</i>Force-Informed Target</button>
+            <button type="button" data-flip-to="1" data-flip-name="Offline Data Reconstruction" aria-pressed="false"><i aria-hidden="true">2</i>Offline Data Reconstruction</button>
+          </div>
+          <div class="flip-nav" data-flip-nav></div>
+        </div>
+      <div class="method-animations flip-track" data-flip-track tabindex="0" aria-label="How a correction becomes a training label">
+        <figure class="method-animation">
+          <video id="anim-force-informed-target" muted loop playsinline preload="none" aria-label="Animation: fingertip force sets a force-informed target past the surface" poster="./static/images/video-posters/anim-force-informed-target.jpg" width="1920" height="834">
+            <source src="./static/videos/anim-force-informed-target.mp4?v=20261211-1" type="video/mp4">
+          </video>
+          <figcaption><strong>Force-informed target.</strong> The hand shows where to go; the measured fingertip force records how hard to press.</figcaption>
+        </figure>
+        <figure class="method-animation">
+          <video id="anim-takeover-blending" muted loop playsinline preload="none" aria-label="Animation: the label blends in at takeover and back to the policy at hand-back" poster="./static/images/video-posters/anim-takeover-blending.jpg" width="1920" height="834">
+            <source src="./static/videos/anim-takeover-blending.mp4?v=20261211-1" type="video/mp4">
+          </video>
+          <figcaption><strong>Offline data reconstruction.</strong> The label blends into the correction and back to the policy with a min-jerk profile.</figcaption>
+        </figure>
+      </div>
+        <button type="button" class="flip-next" data-flip-next hidden>Next: <span data-flip-next-label>Offline Data Reconstruction</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+      </div>
+
+      <figure class="method-animation method-animation--wide method-data-flow">
+        <video id="anim-data-flow" muted data-play-once playsinline preload="none" aria-label="Animation: roll out the policy, human corrects, record, retrain with force" poster="./static/images/video-posters/anim-data-flow.jpg" width="1920" height="274">
+          <source src="./static/videos/anim-data-flow.mp4?v=20261211-1" type="video/mp4">
+        </video>
+        <figcaption><strong>What each rollout records.</strong> Joint positions, fingertip forces, the policy’s actions for all fingers, and the human target.</figcaption>
+      </figure>
+    </section>
+    <section class="rollout-gallery" id="autonomous-rollouts" aria-labelledby="rollouts-title">
+        <header class="rollout-gallery-header">
+          <h2 id="rollouts-title">Policy Rollouts</h2>
+          <p>All policy videos below are fully autonomous and shown at 1× speed, with no speed-up.</p>
+        </header>
+        <div class="flip" data-flip data-flip-label="Task">
+        <div class="flip-bar">
+          <div class="flip-tabs" role="group" aria-label="Choose a task">
+            <button type="button" data-flip-to="0" aria-pressed="true">Cuboid Flipping</button>
+            <button type="button" data-flip-to="1" aria-pressed="false">Cellphone Flipping</button>
+            <button type="button" data-flip-to="2" aria-pressed="false">Screwdriver Rotation</button>
+            <button type="button" data-flip-to="3" aria-pressed="false">Screwdriver Sizes (Small and Large)</button>
+          </div>
+          <div class="flip-nav" data-flip-nav></div>
+        </div>
+        <div class="flip-track" data-flip-track tabindex="0" aria-label="Policy rollouts by task">
+        <section class="rollout-task" aria-label="Cuboid Flipping">
+          <h3>Cuboid Flipping</h3>
+          <div class="rollout-row"><figure class="rollout-item"><div class="rollout-video"><video aria-label="Cuboid Flipping, rollout 1, fully autonomous at 1× playback" muted id="ours-normal-cuboid-rollout-1" loop playsinline preload="none" poster="./static/images/video-posters/ours-normal-cuboid-rollout-1.jpg" data-source-width="960">
+                      <source src="./static/videos/ours-normal-cuboid-rollout-1.mp4"
+                              type="video/mp4">
+                    </video></div><figcaption class="rollout-label">Rollout 1</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Cuboid Flipping, rollout 2, fully autonomous at 1× playback" muted id="ours-normal-cuboid-rollout-2" loop playsinline preload="none" poster="./static/images/video-posters/ours-normal-cuboid-rollout-2.jpg" data-source-width="960">
+                      <source src="./static/videos/ours-normal-cuboid-rollout-2.mp4"
+                              type="video/mp4">
+                    </video></div><figcaption class="rollout-label">Rollout 2</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Cuboid Flipping, rollout 3, fully autonomous at 1× playback" muted id="ours-normal-cuboid-rollout-3" loop playsinline preload="none" poster="./static/images/video-posters/ours-normal-cuboid-rollout-3.jpg" data-source-width="960">
+                      <source src="./static/videos/ours-normal-cuboid-rollout-3.mp4"
+                              type="video/mp4">
+                    </video></div><figcaption class="rollout-label">Rollout 3</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Cuboid Flipping, rollout 4, fully autonomous at 1× playback" muted id="ours-normal-cuboid-rollout-4" loop playsinline preload="none" poster="./static/images/video-posters/ours-normal-cuboid-rollout-4.jpg" data-source-width="960">
+                      <source src="./static/videos/ours-normal-cuboid-rollout-4.mp4"
+                              type="video/mp4">
+                    </video></div><figcaption class="rollout-label">Rollout 4</figcaption></figure></div>
+        </section>
+        <section class="rollout-task" aria-label="Cellphone Flipping">
+          <h3>Cellphone Flipping</h3>
+          <div class="rollout-row"><figure class="rollout-item"><div class="rollout-video"><video aria-label="Cellphone Flipping, rollout 1, fully autonomous at 1× playback" muted id="ours-phone-flip-rollout-1" loop playsinline preload="none" poster="./static/images/video-posters/ours-phone-flip-rollout-1.jpg" data-source-width="960">
+                      <source src="./static/videos/ours-phone-flip-rollout-1.mp4" type="video/mp4">
+                    </video></div><figcaption class="rollout-label">Rollout 1</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Cellphone Flipping, rollout 2, fully autonomous at 1× playback" muted id="ours-phone-flip-rollout-2" loop playsinline preload="none" poster="./static/images/video-posters/ours-phone-flip-rollout-2.jpg" data-source-width="960">
+                      <source src="./static/videos/ours-phone-flip-rollout-2.mp4" type="video/mp4">
+                    </video></div><figcaption class="rollout-label">Rollout 2</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Cellphone Flipping, rollout 3, fully autonomous at 1× playback" muted id="ours-phone-flip-rollout-3" loop playsinline preload="none" poster="./static/images/video-posters/ours-phone-flip-rollout-3.jpg" data-source-width="960">
+                      <source src="./static/videos/ours-phone-flip-rollout-3.mp4" type="video/mp4">
+                    </video></div><figcaption class="rollout-label">Rollout 3</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Cellphone Flipping, rollout 4, fully autonomous at 1× playback" muted id="ours-phone-flip-rollout-4" loop playsinline preload="none" poster="./static/images/video-posters/ours-phone-flip-rollout-4.jpg" data-source-width="960">
+                      <source src="./static/videos/ours-phone-flip-rollout-4.mp4" type="video/mp4">
+                    </video></div><figcaption class="rollout-label">Rollout 4</figcaption></figure></div>
+        </section>
+        <section class="rollout-task" aria-label="Screwdriver Rotation">
+          <h3>Screwdriver Rotation</h3>
+          <div class="rollout-row"><figure class="rollout-item"><div class="rollout-video" data-video-highlight><video aria-label="Screwdriver Rotation, rollout 1, fully autonomous at 1× playback" muted id="normal-screwdriver-rollout-1" loop playsinline preload="none" poster="./static/images/video-posters/normal-screwdriver-rollout-1.jpg" data-source-width="1920">
+                      <source src="./static/videos/normal-screwdriver-rollout-1.mp4"
+                              type="video/mp4">
+                    </video>
+              <div class="contact-detail-inset" aria-label="Contact close-up"><video muted id="normal-screwdriver-rollout-1-detail" loop playsinline preload="none" poster="./static/images/video-posters/normal-screwdriver-rollout-1-detail.jpg" data-source-width="960">
+                        <source src="./static/videos/normal-screwdriver-rollout-1-detail.mp4"
+                                type="video/mp4">
+                      </video></div></div><figcaption class="rollout-label">Rollout 1</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Screwdriver Rotation, rollout 2, fully autonomous at 1× playback" muted id="normal-screwdriver-rollout-2" loop playsinline preload="none" poster="./static/images/video-posters/normal-screwdriver-rollout-2.jpg" data-source-width="1920">
+                      <source src="./static/videos/normal-screwdriver-rollout-2.mp4"
+                              type="video/mp4">
+                    </video></div><figcaption class="rollout-label">Rollout 2</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Screwdriver Rotation, rollout 3, fully autonomous at 1× playback" muted id="normal-screwdriver-rollout-3" loop playsinline preload="none" poster="./static/images/video-posters/normal-screwdriver-rollout-3.jpg" data-source-width="1920">
+                      <source src="./static/videos/normal-screwdriver-rollout-3.mp4"
+                              type="video/mp4">
+                    </video></div><figcaption class="rollout-label">Rollout 3</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Screwdriver Rotation, rollout 4, fully autonomous at 1× playback" muted id="normal-screwdriver-rollout-4" loop playsinline preload="none" poster="./static/images/video-posters/normal-screwdriver-rollout-4.jpg" data-source-width="1920">
+                      <source src="./static/videos/normal-screwdriver-rollout-4.mp4"
+                              type="video/mp4">
+                    </video></div><figcaption class="rollout-label">Rollout 4</figcaption></figure></div>
+        </section>
+        <div class="size-comparisons">
+        <section class="rollout-task" aria-label="Small screwdriver comparison">
+          <h3>Small Screwdriver</h3>
+          <div class="correction-pair">
+            <figure><div class="rollout-video" data-video-highlight><video aria-label="base policy small screwdriver" muted id="base-policy-small-screwdriver" loop playsinline preload="none" poster="./static/images/video-posters/base-policy-small-screwdriver.jpg" data-source-width="1920">
+                  <source src="./static/videos/base-policy-sim2real-small-screwdriver-clipped.mp4"
+                          type="video/mp4">
+                </video>
+              <div class="contact-detail-inset" aria-label="Contact close-up"><video muted id="base-small-screwdriver-contact-detail" loop playsinline preload="none" poster="./static/images/video-posters/base-small-screwdriver-contact-detail.jpg" data-source-width="1920">
+                    <source src="./static/videos/base-small-screwdriver-contact-detail-web.mp4"
+                            type="video/mp4">
+                  </video></div></div><figcaption>Small screwdriver · Base policy</figcaption></figure>
+            <figure><div class="rollout-video" data-video-highlight><video aria-label="ours small screwdriver" muted id="ours-small-screwdriver" loop playsinline preload="none" poster="./static/images/video-posters/ours-small-screwdriver.jpg" data-source-width="1920">
+                  <source src="./static/videos/ours-small-screwdriver-clipped.mp4"
+                          type="video/mp4">
+                </video>
+              <div class="contact-detail-inset" aria-label="Contact close-up"><video muted id="small-screwdriver-contact-detail" loop playsinline preload="none" poster="./static/images/video-posters/small-screwdriver-contact-detail.jpg" data-source-width="1920">
+                    <source src="./static/videos/small-contact-detail-web.mp4"
+                            type="video/mp4">
+                  </video></div></div><figcaption>Small screwdriver · Ours</figcaption></figure>
+          </div>
+        </section>
+        <section class="rollout-task" aria-label="Large screwdriver comparison">
+          <h3>Large Screwdriver</h3>
+          <div class="correction-pair">
+            <figure><div class="rollout-video" data-video-highlight><video aria-label="base policy large screwdriver" muted id="base-policy-large-screwdriver" loop playsinline preload="none" poster="./static/images/video-posters/base-policy-large-screwdriver.jpg" data-source-width="1920">
+                  <source src="./static/videos/base-policy-sim2real-large-screwdriver-clipped.mp4"
+                          type="video/mp4">
+                </video>
+              <div class="contact-detail-inset contact-detail-inset--left" aria-label="Contact close-up"><video muted id="base-large-screwdriver-contact-detail" loop playsinline preload="none" poster="./static/images/video-posters/base-large-screwdriver-contact-detail.jpg" data-source-width="1920">
+                    <source src="./static/videos/base-large-screwdriver-contact-detail-web.mp4"
+                            type="video/mp4">
+                  </video></div></div><figcaption>Large screwdriver · Base policy</figcaption></figure>
+            <figure><div class="rollout-video" data-video-highlight><video aria-label="ours large screwdriver" muted id="ours-large-screwdriver" loop playsinline preload="none" poster="./static/images/video-posters/ours-large-screwdriver.jpg" data-source-width="1920">
+                  <source src="./static/videos/ours-large-screwdriver-clipped.mp4"
+                          type="video/mp4">
+                </video>
+              <div class="contact-detail-inset contact-detail-inset--left" aria-label="Contact close-up"><video muted id="ours-large-screwdriver-contact-detail" loop playsinline preload="none" poster="./static/images/video-posters/ours-large-screwdriver-contact-detail.jpg" data-source-width="1920">
+                    <source src="./static/videos/ours-large-screwdriver-contact-detail-web.mp4"
+                            type="video/mp4">
+                  </video></div></div><figcaption>Large screwdriver · Ours</figcaption></figure>
+          </div>
+        </section>
+        </div>
+        </div>
+        </div>
     </section>
 
     <section class="results-section" id="training" aria-labelledby="training-title">
@@ -116,145 +312,14 @@
 
     </section>
 
-    <section class="rollout-gallery" id="autonomous-rollouts" aria-labelledby="rollouts-title">
-        <header class="rollout-gallery-header">
-          <h2 id="rollouts-title">Policy Rollouts</h2>
-          <p>All policy videos below are fully autonomous and shown at 1× speed, with no speed-up.</p>
-        </header>
-        <section class="rollout-task" aria-label="Cuboid Flipping">
-          <h3>Cuboid Flipping</h3>
-          <div class="rollout-row"><figure class="rollout-item"><div class="rollout-video"><video aria-label="Cuboid Flipping, rollout 1, fully autonomous at 1× playback" muted id="ours-normal-cuboid-rollout-1" loop playsinline preload="none" poster="./static/images/video-posters/ours-normal-cuboid-rollout-1.jpg" data-source-width="960">
-                      <source src="./static/videos/ours-normal-cuboid-rollout-1.mp4"
-                              type="video/mp4">
-                    </video></div><figcaption class="rollout-label">#Rollout 1</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Cuboid Flipping, rollout 2, fully autonomous at 1× playback" muted id="ours-normal-cuboid-rollout-2" loop playsinline preload="none" poster="./static/images/video-posters/ours-normal-cuboid-rollout-2.jpg" data-source-width="960">
-                      <source src="./static/videos/ours-normal-cuboid-rollout-2.mp4"
-                              type="video/mp4">
-                    </video></div><figcaption class="rollout-label">#Rollout 2</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Cuboid Flipping, rollout 3, fully autonomous at 1× playback" muted id="ours-normal-cuboid-rollout-3" loop playsinline preload="none" poster="./static/images/video-posters/ours-normal-cuboid-rollout-3.jpg" data-source-width="960">
-                      <source src="./static/videos/ours-normal-cuboid-rollout-3.mp4"
-                              type="video/mp4">
-                    </video></div><figcaption class="rollout-label">#Rollout 3</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Cuboid Flipping, rollout 4, fully autonomous at 1× playback" muted id="ours-normal-cuboid-rollout-4" loop playsinline preload="none" poster="./static/images/video-posters/ours-normal-cuboid-rollout-4.jpg" data-source-width="960">
-                      <source src="./static/videos/ours-normal-cuboid-rollout-4.mp4"
-                              type="video/mp4">
-                    </video></div><figcaption class="rollout-label">#Rollout 4</figcaption></figure></div>
-        </section>
-        <section class="rollout-task" aria-label="Cellphone Flipping">
-          <h3>Cellphone Flipping</h3>
-          <div class="rollout-row"><figure class="rollout-item"><div class="rollout-video"><video aria-label="Cellphone Flipping, rollout 1, fully autonomous at 1× playback" muted id="ours-phone-flip-rollout-1" loop playsinline preload="none" poster="./static/images/video-posters/ours-phone-flip-rollout-1.jpg" data-source-width="960">
-                      <source src="./static/videos/ours-phone-flip-rollout-1.mp4" type="video/mp4">
-                    </video></div><figcaption class="rollout-label">#Rollout 1</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Cellphone Flipping, rollout 2, fully autonomous at 1× playback" muted id="ours-phone-flip-rollout-2" loop playsinline preload="none" poster="./static/images/video-posters/ours-phone-flip-rollout-2.jpg" data-source-width="960">
-                      <source src="./static/videos/ours-phone-flip-rollout-2.mp4" type="video/mp4">
-                    </video></div><figcaption class="rollout-label">#Rollout 2</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Cellphone Flipping, rollout 3, fully autonomous at 1× playback" muted id="ours-phone-flip-rollout-3" loop playsinline preload="none" poster="./static/images/video-posters/ours-phone-flip-rollout-3.jpg" data-source-width="960">
-                      <source src="./static/videos/ours-phone-flip-rollout-3.mp4" type="video/mp4">
-                    </video></div><figcaption class="rollout-label">#Rollout 3</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Cellphone Flipping, rollout 4, fully autonomous at 1× playback" muted id="ours-phone-flip-rollout-4" loop playsinline preload="none" poster="./static/images/video-posters/ours-phone-flip-rollout-4.jpg" data-source-width="960">
-                      <source src="./static/videos/ours-phone-flip-rollout-4.mp4" type="video/mp4">
-                    </video></div><figcaption class="rollout-label">#Rollout 4</figcaption></figure></div>
-        </section>
-        <section class="rollout-task" aria-label="Screwdriver Rotation">
-          <h3>Screwdriver Rotation</h3>
-          <div class="rollout-row"><figure class="rollout-item"><div class="rollout-video" data-video-highlight><video aria-label="Screwdriver Rotation, rollout 1, fully autonomous at 1× playback" muted id="normal-screwdriver-rollout-1" loop playsinline preload="none" poster="./static/images/video-posters/normal-screwdriver-rollout-1.jpg" data-source-width="1920">
-                      <source src="./static/videos/normal-screwdriver-rollout-1.mp4"
-                              type="video/mp4">
-                    </video>
-              <div class="contact-detail-inset" aria-label="Contact close-up"><video muted id="normal-screwdriver-rollout-1-detail" loop playsinline preload="none" poster="./static/images/video-posters/normal-screwdriver-rollout-1-detail.jpg" data-source-width="960">
-                        <source src="./static/videos/normal-screwdriver-rollout-1-detail.mp4"
-                                type="video/mp4">
-                      </video></div></div><figcaption class="rollout-label">#Rollout 1</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Screwdriver Rotation, rollout 2, fully autonomous at 1× playback" muted id="normal-screwdriver-rollout-2" loop playsinline preload="none" poster="./static/images/video-posters/normal-screwdriver-rollout-2.jpg" data-source-width="1920">
-                      <source src="./static/videos/normal-screwdriver-rollout-2.mp4"
-                              type="video/mp4">
-                    </video></div><figcaption class="rollout-label">#Rollout 2</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Screwdriver Rotation, rollout 3, fully autonomous at 1× playback" muted id="normal-screwdriver-rollout-3" loop playsinline preload="none" poster="./static/images/video-posters/normal-screwdriver-rollout-3.jpg" data-source-width="1920">
-                      <source src="./static/videos/normal-screwdriver-rollout-3.mp4"
-                              type="video/mp4">
-                    </video></div><figcaption class="rollout-label">#Rollout 3</figcaption></figure><figure class="rollout-item"><div class="rollout-video"><video aria-label="Screwdriver Rotation, rollout 4, fully autonomous at 1× playback" muted id="normal-screwdriver-rollout-4" loop playsinline preload="none" poster="./static/images/video-posters/normal-screwdriver-rollout-4.jpg" data-source-width="1920">
-                      <source src="./static/videos/normal-screwdriver-rollout-4.mp4"
-                              type="video/mp4">
-                    </video></div><figcaption class="rollout-label">#Rollout 4</figcaption></figure></div>
-        </section>
-        <div class="size-comparisons">
-        <section class="rollout-task" aria-label="Small screwdriver comparison">
-          <h3>Small Screwdriver</h3>
-          <div class="correction-pair">
-            <figure><div class="rollout-video" data-video-highlight><video aria-label="base policy small screwdriver" muted id="base-policy-small-screwdriver" loop playsinline preload="none" poster="./static/images/video-posters/base-policy-small-screwdriver.jpg" data-source-width="1920">
-                  <source src="./static/videos/base-policy-sim2real-small-screwdriver-clipped.mp4"
-                          type="video/mp4">
-                </video>
-              <div class="contact-detail-inset" aria-label="Contact close-up"><video muted id="base-small-screwdriver-contact-detail" loop playsinline preload="none" poster="./static/images/video-posters/base-small-screwdriver-contact-detail.jpg" data-source-width="1920">
-                    <source src="./static/videos/base-small-screwdriver-contact-detail-web.mp4"
-                            type="video/mp4">
-                  </video></div></div><figcaption>Base policy</figcaption></figure>
-            <figure><div class="rollout-video" data-video-highlight><video aria-label="ours small screwdriver" muted id="ours-small-screwdriver" loop playsinline preload="none" poster="./static/images/video-posters/ours-small-screwdriver.jpg" data-source-width="1920">
-                  <source src="./static/videos/ours-small-screwdriver-clipped.mp4"
-                          type="video/mp4">
-                </video>
-              <div class="contact-detail-inset" aria-label="Contact close-up"><video muted id="small-screwdriver-contact-detail" loop playsinline preload="none" poster="./static/images/video-posters/small-screwdriver-contact-detail.jpg" data-source-width="1920">
-                    <source src="./static/videos/small-contact-detail-web.mp4"
-                            type="video/mp4">
-                  </video></div></div><figcaption>Ours</figcaption></figure>
-          </div>
-        </section>
-        <section class="rollout-task" aria-label="Large screwdriver comparison">
-          <h3>Large Screwdriver</h3>
-          <div class="correction-pair">
-            <figure><div class="rollout-video" data-video-highlight><video aria-label="base policy large screwdriver" muted id="base-policy-large-screwdriver" loop playsinline preload="none" poster="./static/images/video-posters/base-policy-large-screwdriver.jpg" data-source-width="1920">
-                  <source src="./static/videos/base-policy-sim2real-large-screwdriver-clipped.mp4"
-                          type="video/mp4">
-                </video>
-              <div class="contact-detail-inset contact-detail-inset--left" aria-label="Contact close-up"><video muted id="base-large-screwdriver-contact-detail" loop playsinline preload="none" poster="./static/images/video-posters/base-large-screwdriver-contact-detail.jpg" data-source-width="1920">
-                    <source src="./static/videos/base-large-screwdriver-contact-detail-web.mp4"
-                            type="video/mp4">
-                  </video></div></div><figcaption>Base policy</figcaption></figure>
-            <figure><div class="rollout-video" data-video-highlight><video aria-label="ours large screwdriver" muted id="ours-large-screwdriver" loop playsinline preload="none" poster="./static/images/video-posters/ours-large-screwdriver.jpg" data-source-width="1920">
-                  <source src="./static/videos/ours-large-screwdriver-clipped.mp4"
-                          type="video/mp4">
-                </video>
-              <div class="contact-detail-inset contact-detail-inset--left" aria-label="Contact close-up"><video muted id="ours-large-screwdriver-contact-detail" loop playsinline preload="none" poster="./static/images/video-posters/ours-large-screwdriver-contact-detail.jpg" data-source-width="1920">
-                    <source src="./static/videos/ours-large-screwdriver-contact-detail-web.mp4"
-                            type="video/mp4">
-                  </video></div></div><figcaption>Ours</figcaption></figure>
-          </div>
-        </section>
-        </div>
-    </section>
-
-    <section class="method-section" id="interface" aria-labelledby="interface-title">
-      <header class="method-introduction">
-        <h2 id="interface-title">How Humans Provide Help</h2>
-      </header>
-
-      <div class="method-workflow">
-        <section class="method-panel" id="method-correction" aria-label="Base policy and human correction">
-          <div class="method-column-labels" aria-hidden="true"><span>Base policy</span><span>Human correction</span></div>
-          <div class="method-correction-gallery" aria-label="Cellphone flipping on the top row; screwdriver rotation on the bottom row">
-            <figure class="method-demo"><div class="rollout-video"><video id="base-failure-cellphone" muted loop playsinline preload="none" aria-label="Base policy failure: cellphone flipping" poster="./static/images/video-posters/base-failure-cellphone.jpg">
-              <source src="./static/videos/base-failure-cellphone.mp4?v=20260914-2" type="video/mp4">
-            </video></div></figure>
-            <figure class="method-demo"><div class="rollout-video"><video id="human-correction-cellphone" muted loop playsinline preload="none" aria-label="Human correction: cellphone flipping" poster="./static/images/video-posters/human-correction-cellphone.jpg">
-              <source src="./static/videos/human-correction-cellphone.mp4?v=20260914-1" type="video/mp4">
-            </video></div></figure>
-            <figure class="method-demo"><div class="rollout-video"><video id="base-failure-screwdriver" muted loop playsinline preload="none" aria-label="Base policy failure: normal screwdriver rotation stalls" poster="./static/images/video-posters/base-failure-screwdriver.jpg">
-              <source src="./static/videos/base-failure-screwdriver.mp4" type="video/mp4">
-            </video></div></figure>
-            <figure class="method-demo"><div class="rollout-video"><video id="human-correction-screwdriver" muted loop playsinline preload="none" aria-label="Human correction: screwdriver rotation" poster="./static/images/video-posters/human-correction-screwdriver.jpg">
-              <source src="./static/videos/human-correction-screwdriver.mp4" type="video/mp4">
-            </video></div></figure>
-          </div>
-        </section>
-
-        <section class="method-panel" id="method-reconstruction" aria-label="Target reconstruction">
-          <p class="method-source-label">Target reconstruction</p>
-          <figure class="reconstruction-demo">
-            <div class="target-reconstruction-clip">
-            <video id="force-informed-target" muted loop playsinline controls data-video-controls preload="none" aria-label="Force-informed target reconstruction" poster="./static/images/video-posters/force-informed-target-8s.jpg" width="960" height="732">
-              <source src="./static/videos/force-informed-target-8s.mp4" type="video/mp4">
-            </video>
-          </div>
-
-          </figure>
-        </section>
-      </div>
-    </section>
     <section id="sim2real-failure-modes" aria-labelledby="failure-analysis-title">
       <h2 id="failure-analysis-title">Failure Cases</h2>
-      <div class="failure-video-grid">
+      <div class="flip" data-flip data-flip-label="Failure cases">
+      <div class="flip-bar">
+        <div class="flip-dots" data-flip-dots></div>
+        <div class="flip-nav" data-flip-nav></div>
+      </div>
+      <div class="failure-video-grid flip-track" data-flip-track tabindex="0" aria-label="Failure cases">
         <figure><figcaption>Correction Failure<span class="failure-policy">Base policy · During correction</span></figcaption><div class="rollout-video"><video aria-label="Base policy failure during human correction: the phone slips out of the grasp" muted id="failure-cellphone-grasp-loss" loop playsinline controls data-video-controls preload="none" poster="./static/images/video-posters/failure-cellphone-grasp-loss.jpg" data-source-width="1920">
               <source src="./static/videos/failure-cellphone-grasp-loss.mp4"
                       type="video/mp4">
@@ -328,6 +393,7 @@
 
           <p class="failure-note">The screwdriver slips through the fingers and drops.</p>
         </figure>
+      </div>
       </div>
     </section>
   </main>

@@ -477,14 +477,15 @@ document.addEventListener('DOMContentLoaded', function() {
   var visibleVideos = new Set();
 
   function playInline(video) {
-    if (!document.hidden && visibleVideos.has(video)) {
+    if (!document.hidden && visibleVideos.has(video) && !video.dataset.userPaused && !(video.ended && !video.loop)) {
       video.play().catch(function() {});
     }
   }
 
   inlineVideos.forEach(function(video) {
     video.muted = true;
-    video.loop = true;
+    // data-play-once clips build up to a final frame and hold it.
+    video.loop = !video.hasAttribute('data-play-once');
     video.playsInline = true;
     video.controls = video.hasAttribute('data-video-controls');
   });
@@ -498,6 +499,8 @@ document.addEventListener('DOMContentLoaded', function() {
       } else {
         visibleVideos.delete(video);
         video.pause();
+        // A play-once clip rewinds off screen, so it plays again the next time it scrolls into view.
+        if (video.ended && !video.loop) video.currentTime = 0;
       }
     });
   }, { threshold: [0, 0.15] });
@@ -511,3 +514,223 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 });
+
+// Preserve the still cover until an explicit play action.
+(function () {
+  var film = document.getElementById('project-video');
+  var playButton = document.querySelector('.project-film-play');
+  if (!film || !playButton) return;
+  film.controls = false;
+  playButton.hidden = false;
+  playButton.addEventListener('click', function () {
+    film.controls = true;
+    playButton.hidden = true;
+    film.play().then(function () { film.focus(); }).catch(function () {
+      playButton.hidden = false;
+    });
+  });
+  film.addEventListener('play', function () { playButton.hidden = true; film.controls = true; });
+  film.addEventListener('ended', function () { film.controls = false; playButton.hidden = false; });
+})();
+
+// Flip-through galleries. The track scrolls natively (swipe, trackpad, keyboard);
+// tabs, dots and arrows only move it, and all state is read back from the scroll position.
+document.addEventListener('DOMContentLoaded', function () {
+  var ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
+
+  document.querySelectorAll('[data-flip]').forEach(function (flip) {
+    var track = flip.querySelector('[data-flip-track]');
+    if (!track) return;
+    var items = Array.from(track.children);
+    var tabs = Array.from(flip.querySelectorAll('[data-flip-to]'));
+    var dotsHost = flip.querySelector('[data-flip-dots]');
+    var navHost = flip.querySelector('[data-flip-nav]');
+    var label = flip.dataset.flipLabel || 'Page';
+    var dots = [];
+    var perView = 1;
+    var pages = items.length;
+    var page = -1;
+    var frame = null;
+    var prev, next, counter;
+    var nextLink = flip.querySelector('[data-flip-next]');
+    var nextLabel = nextLink && nextLink.querySelector('[data-flip-next-label]');
+
+    function firstIndex(target) {
+      return Math.max(0, Math.min(target * perView, items.length - perView));
+    }
+    function go(target) {
+      target = Math.max(0, Math.min(target, pages - 1));
+      track.scrollLeft = items[firstIndex(target)].offsetLeft;
+    }
+    function render() {
+      frame = null;
+      var nearest = 0;
+      for (var i = 1; i < pages; i++) {
+        if (Math.abs(items[firstIndex(i)].offsetLeft - track.scrollLeft) <
+            Math.abs(items[firstIndex(nearest)].offsetLeft - track.scrollLeft)) nearest = i;
+      }
+      if (nearest === page) return;
+      page = nearest;
+      tabs.concat(dots).forEach(function (button) {
+        button.setAttribute('aria-pressed', String(Number(button.dataset.flipTo) === page));
+      });
+      if (counter) counter.textContent = (page + 1) + ' / ' + pages;
+      if (prev) prev.disabled = page === 0;
+      if (next) next.disabled = page === pages - 1;
+      tabs.forEach(function (tab) { tab.style.setProperty('--flip-progress', 0); });
+      if (nextLink && tabs.length) {
+        nextLabel.textContent = tabs[(page + 1) % pages].dataset.flipName || tabs[(page + 1) % pages].textContent.trim();
+      }
+    }
+    function measure() {
+      var step = items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : track.clientWidth;
+      perView = Math.max(1, Math.round(track.clientWidth / step));
+      var count = Math.ceil(items.length / perView);
+      if (dotsHost && count !== dots.length) {
+        dotsHost.textContent = '';
+        dots = [];
+        for (var i = 0; i < count; i++) {
+          var dot = document.createElement('button');
+          dot.type = 'button';
+          dot.dataset.flipTo = i;
+          dot.setAttribute('aria-label', label + ' ' + (i + 1) + ' of ' + count);
+          dot.addEventListener('click', function () { go(Number(this.dataset.flipTo)); });
+          dotsHost.appendChild(dot);
+          dots.push(dot);
+        }
+      }
+      pages = count;
+      page = -1;
+      render();
+    }
+
+    if (navHost) {
+      prev = document.createElement('button');
+      next = document.createElement('button');
+      counter = document.createElement('span');
+      prev.type = next.type = 'button';
+      prev.innerHTML = next.innerHTML = ARROW;
+      prev.firstChild.style.transform = 'scaleX(-1)';
+      prev.setAttribute('aria-label', 'Previous');
+      next.setAttribute('aria-label', 'Next');
+      counter.setAttribute('aria-live', 'polite');
+      prev.addEventListener('click', function () { go(page - 1); });
+      next.addEventListener('click', function () { go(page + 1); });
+      navHost.append(prev, counter, next);
+    }
+    // Auto-advance: each clip plays once, then the next page slides in. Choosing a tab by hand stops it.
+    var auto = flip.hasAttribute('data-flip-auto') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var autoVideos = auto ? Array.from(track.querySelectorAll('video')) : [];
+    function stopAuto() {
+      auto = false;
+      autoVideos.forEach(function (video) { video.loop = true; });
+    }
+    Array.from(track.querySelectorAll('video')).forEach(function (video) {
+      // The active tab fills as its clip plays, so the upcoming switch is visible.
+      video.addEventListener('timeupdate', function () {
+        var owner = items.findIndex(function (item) { return item.contains(video); });
+        var tab = tabs[Math.floor(owner / perView)];
+        if (tab && Math.floor(owner / perView) === page && video.duration) {
+          tab.style.setProperty('--flip-progress', (video.currentTime / video.duration).toFixed(3));
+        }
+      });
+    });
+    if (nextLink) {
+      nextLink.hidden = false;
+      nextLink.addEventListener('click', function () { stopAuto(); go((page + 1) % pages); });
+    }
+    autoVideos.forEach(function (video) {
+      video.loop = false;
+      video.addEventListener('ended', function () {
+        if (!auto) { video.play().catch(function () {}); return; }
+        var owner = items.findIndex(function (item) { return item.contains(video); });
+        if (Math.floor(owner / perView) !== page) return;
+        if (pages < 2) { video.play().catch(function () {}); return; }
+        go((page + 1) % pages);
+      });
+    });
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () { stopAuto(); go(Number(tab.dataset.flipTo)); });
+    });
+    track.addEventListener('pointerdown', stopAuto);
+    track.addEventListener('wheel', function (event) { if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) stopAuto(); }, { passive: true });
+    track.addEventListener('scroll', function () {
+      if (frame === null) frame = requestAnimationFrame(render);
+    }, { passive: true });
+    track.addEventListener('keydown', function (event) {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      stopAuto();
+      go(page + (event.key === 'ArrowRight' ? 1 : -1));
+    });
+    window.addEventListener('resize', measure);
+    measure();
+  });
+});
+
+// One clip style everywhere: a thin progress line, and click to pause or resume.
+// Clips that keep native controls are left to the browser.
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.page-content .rollout-video').forEach(function (frame) {
+    var video = frame.querySelector(':scope > video');
+    if (!video || video.hasAttribute('data-video-controls') || video.hasAttribute('data-manual-playback')) return;
+    var bar = document.createElement('span');
+    var tick = null;
+    bar.className = 'clip-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    frame.appendChild(bar);
+    frame.classList.add('is-clip');
+
+    function draw() {
+      var ratio = video.duration ? video.currentTime / video.duration : 0;
+      bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+      tick = video.paused ? null : requestAnimationFrame(draw);
+    }
+    video.addEventListener('play', function () { if (tick === null) tick = requestAnimationFrame(draw); });
+    video.addEventListener('seeked', draw);
+    frame.addEventListener('click', function () {
+      if (video.paused) {
+        delete video.dataset.userPaused;
+        video.play().catch(function () {});
+      } else {
+        video.dataset.userPaused = 'true';
+        video.pause();
+      }
+      frame.classList.toggle('is-user-paused', Boolean(video.dataset.userPaused));
+    });
+  });
+});
+
+// Project film: plays muted by default. A Sound on / Sound off button stays on the film so the
+// visitor can turn the sound on; the player's own mute control keeps the button in step.
+(function () {
+  var film = document.getElementById('project-video');
+  if (!film) return;
+  var player = film.closest('.project-film-player');
+  var toggle = document.createElement('button');
+  var ICON_ON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8v4h3l4 3V5L6 8zM13 7.5a3.5 3.5 0 010 5M15 5a7 7 0 010 10"/></svg>';
+  var ICON_OFF = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8v4h3l4 3V5L6 8zM13.500 8l4 4M17.500 8l-4 4"/></svg>';
+  toggle.type = 'button';
+  toggle.className = 'film-sound-toggle';
+  if (player) player.appendChild(toggle);
+
+  function render() {
+    var on = !film.muted && film.volume > 0;
+    toggle.innerHTML = (on ? ICON_ON : ICON_OFF) + (on ? 'Sound on' : 'Sound off');
+    toggle.classList.toggle('is-on', on);
+    toggle.setAttribute('aria-pressed', String(on));
+    toggle.setAttribute('aria-label', on ? 'Sound is on. Turn sound off' : 'Sound is off. Turn sound on');
+  }
+  toggle.addEventListener('click', function () {
+    if (film.muted || film.volume === 0) {
+      film.muted = false;
+      if (film.volume === 0) film.volume = 1;
+      film.play().catch(function () {});
+    } else {
+      film.muted = true;
+    }
+  });
+  film.addEventListener('volumechange', render);
+  film.muted = true;
+  render();
+})();
